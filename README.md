@@ -1,5 +1,5 @@
 # solar-climate-risk-api
-Solar site assessment and climate risk screening from NASA POWER and DWD open data.
+Solar site assessment and climate risk screening from NASA POWER climatology (DWD open data support planned).
 
 ## Quick start
 ```bash
@@ -132,7 +132,7 @@ Bug reports and dataset suggestions are welcome. See the open issues for current
 priorities, or open an issue before sending a pull request.
 
 ## Data sources
-NASA POWER (climatology), DWD Open Data
+NASA POWER (climatology); DWD Open Data (planned)
 
 ## License
 MIT
