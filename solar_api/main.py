@@ -4,12 +4,15 @@ import httpx
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
+from solar_api.climate import router as climate_router
+
 NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/climatology/point"
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
           "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-app = FastAPI(title="solar-climate-risk-api", version="0.2.0")
+app = FastAPI(title="solar-climate-risk-api", version="0.3.0")
+app.include_router(climate_router)
 
 
 class EnergyEstimate(BaseModel):
