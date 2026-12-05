@@ -1,11 +1,12 @@
 # solar-climate-risk-api
-Solar site assessment and climate risk summaries from NASA POWER and DWD open data.
+Solar site assessment and climate risk screening from NASA POWER and DWD open data.
 
 ## Quick start
 ```bash
 pip install -r requirements.txt
 uvicorn solar_api.main:app --reload
 curl "http://127.0.0.1:8000/solar/site-assessment?lat=52.52&lon=13.405&kwp=5"
+curl "http://127.0.0.1:8000/climate/risk-summary?lat=52.52&lon=13.405"
 ```
 
 Interactive docs: http://127.0.0.1:8000/docs
@@ -13,15 +14,13 @@ Interactive docs: http://127.0.0.1:8000/docs
 ## Endpoints
 
 ### GET /solar/site-assessment
-
 | Parameter | Required | Description |
 |---|---|---|
 | `lat`, `lon` | yes | Site coordinates (degrees) |
 | `kwp` | no | Installed PV capacity in kWp; adds an energy estimate |
 | `performance_ratio` | no | System performance ratio, default 0.75 |
 
-Example response (Berlin, 5 kWp):
-
+Example (Berlin, 5 kWp):
 ```json
 {
   "latitude": 52.52,
@@ -66,16 +65,74 @@ Example response (Berlin, 5 kWp):
 }
 ```
 
-Energy estimate per month: `kWp x PR x mean GHI (kWh/m2/day) x days in month`.
-It uses horizontal-plane irradiance (no tilt or orientation), a flat performance
-ratio, and ignores shading and degradation, so treat it as a first-pass screening value.
+Monthly energy = `kWp x PR x mean GHI (kWh/m2/day) x days in month`. It uses
+horizontal-plane irradiance (no tilt or orientation) and ignores shading and degradation.
 
-### Planned
-- `GET /climate/risk-summary`
-- `GET /dwd/anomaly`
+### GET /climate/risk-summary
+Screening indicators (heat, cold, dryness, wind) from long-term climate averages.
+Thresholds are simple heuristics, not standards, and extreme events are not captured.
+
+Example (Berlin):
+```json
+{
+  "latitude": 52.52,
+  "longitude": 13.405,
+  "heat": {
+    "value": 37.7,
+    "unit": "degC",
+    "level": "high",
+    "basis": "Mean daily max temperature of the hottest month"
+  },
+  "cold": {
+    "value": -23.9,
+    "unit": "degC",
+    "level": "high",
+    "basis": "Mean daily min temperature of the coldest month"
+  },
+  "dryness": {
+    "value": 602.0,
+    "unit": "mm/year",
+    "level": "moderate",
+    "basis": "Annual precipitation (PRECTOTCORR)"
+  },
+  "wind": {
+    "value": 4.5,
+    "unit": "m/s",
+    "level": "low",
+    "basis": "Annual mean wind speed at 10 m"
+  },
+  "source": "NASA POWER climatology",
+  "methodology": "Screening-level indicators from long-term climate averages. Thresholds are simple heuristics, not standards, and extreme events are not captured."
+}
+```
+
+## Architecture
+
+Current:
+```text
+NASA POWER climatology --> FastAPI endpoints --> JSON (OpenAPI docs)
+```
+
+Planned:
+```text
+NASA POWER climatology --+
+                         +--> shared core library --> FastAPI endpoints
+DWD Open Data (CDC)   ---+
+```
+
+## Roadmap
+- [x] `/solar/site-assessment`: annual and monthly GHI, kWp-based energy estimate
+- [x] `/climate/risk-summary`: heat, cold, dryness, wind indicators
+- [ ] DWD station fetcher and `/dwd/anomaly`
+- [ ] Risk summary v2: variability and extreme-event indicators
+- [ ] PyPI package and Docker image
+
+## Contributing
+Bug reports and dataset suggestions are welcome. See the open issues for current
+priorities, or open an issue before sending a pull request.
 
 ## Data sources
-NASA POWER (climatology, 1/2-degree grid), DWD Open Data
+NASA POWER (climatology), DWD Open Data
 
 ## License
 MIT
